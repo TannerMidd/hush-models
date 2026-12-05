@@ -1,7 +1,8 @@
 hush-models: third-party model files
 ====================================
 
-The releases of this repository redistribute these files unchanged.
+The releases of this repository redistribute these files unchanged, except
+where a section below says what was changed.
 
 
 1. Parakeet TDT 0.6B v3 (encoder.int8.onnx, decoder.int8.onnx, joiner.int8.onnx, tokens.txt)
@@ -79,3 +80,33 @@ The releases of this repository redistribute these files unchanged.
    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
    SOFTWARE.
+
+
+4. Parakeet TDT 0.6B v2, INT4 (encoder-model.int4.onnx,
+   decoder_joint-model.int8.onnx, vocab.txt), the Accurate tier from
+   release accurate-v1.0.0
+
+   "parakeet-tdt-0.6b-v2" by NVIDIA Corporation
+   Original model: https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2
+   Licence: Creative Commons Attribution 4.0 International (CC BY 4.0)
+            https://creativecommons.org/licenses/by/4.0/
+
+   ONNX export: https://huggingface.co/istupakov/parakeet-tdt-0.6b-v2-onnx
+   (CC BY 4.0), files encoder-model.onnx, encoder-model.onnx.data,
+   decoder_joint-model.int8.onnx, and vocab.txt.
+
+   Changes, made for Pi Pocket:
+   - encoder-model.int4.onnx: the 48 pointwise (1x1) convolutions of the
+     conformer layers are written as MatMul; every MatMul with a constant
+     weight is quantized to 4 bits (ONNX Runtime MatMulNBits, block size
+     128, symmetric); the relative positional encoding table is cut from
+     9,999 to 1,999 positions (80 seconds of audio; the output is the same
+     for shorter audio); the graph is pre-optimized by ONNX Runtime 1.31.1
+     at the "extended" level. The subsampling and depthwise convolutions
+     stay in 32-bit floating point.
+   - decoder_joint-model.int8.onnx: pre-optimized by ONNX Runtime 1.31.1
+     at the "extended" level.
+   - vocab.txt: unchanged.
+
+   The licence gives no warranty. NVIDIA does not endorse this repository or
+   Pi Pocket.

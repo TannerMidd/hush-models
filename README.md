@@ -4,6 +4,18 @@ The model files that [Pi Pocket](https://github.com/TannerMidd/pi-pocket)'s **Hu
 
 The files are in this repository's [releases](https://github.com/TannerMidd/hush-models/releases), not in git. GitHub is only a transport: Pi Pocket pins the size and SHA-256 of `manifest.json`, and `manifest.json` gives the size and SHA-256 of each other file. Pi Pocket refuses a file that does not match.
 
+## Release accurate-v1.0.0 (Hush's Accurate tier)
+
+| File | What it is | Source | Licence |
+| --- | --- | --- | --- |
+| `encoder-model.int4.onnx` | Parakeet TDT 0.6B v2, FastConformer encoder, 4-bit weights | [nvidia/parakeet-tdt-0.6b-v2](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2), as exported to ONNX at [istupakov/parakeet-tdt-0.6b-v2-onnx](https://huggingface.co/istupakov/parakeet-tdt-0.6b-v2-onnx), then quantized for Pi Pocket ([NOTICE](NOTICE) says how) | CC-BY-4.0 |
+| `decoder_joint-model.int8.onnx` | Parakeet TDT 0.6B v2, prediction network and joint, int8 | the same export, pre-optimized | CC-BY-4.0 |
+| `vocab.txt` | Parakeet TDT 0.6B v2, its 1,024 SentencePiece pieces and the blank | the same export | CC-BY-4.0 |
+| `silero_vad.onnx` | Silero VAD, the voice detector that finds where a phrase ends | the same file as in v0.3.1 | MIT |
+| `manifest.json` | The size and SHA-256 of each file above, `arch: "nemo-tdt"`, and `featuresSize: 128` | made by `scripts/manifest.mjs <version> accurate` | |
+
+About 344 MB in all. Pi Pocket 0.33.0 and later download it when the owner chooses Hush's **Accurate** tier.
+
 ## Release v0.2.0
 
 | File | What it is | Source | Licence |
@@ -30,9 +42,9 @@ The files are unchanged copies (~67 MB total). Useful Sensors trained [Moonshine
 ## Make a release
 
 1. Put the files in `dist/` (it is not in git).
-2. `node scripts/manifest.mjs <version>`. It writes `dist/manifest.json` and prints its size and SHA-256.
+2. `node scripts/manifest.mjs <version> [lite|accurate]`. It writes `dist/manifest.json` and prints its size and SHA-256.
 3. `gh release create v<version> dist/*` with notes that name the sources.
-4. In Pi Pocket, set Hush's release URL and pinned manifest (version, bytes, SHA-256) to the new values.
+4. In Pi Pocket, set the tier's release URL and pinned manifest (version, bytes, SHA-256) in `TIERS` in `src/server/extensions/hush.ts` to the new values.
 
 Each asset must be smaller than 2 GB, GitHub's limit.
 
